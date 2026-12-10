@@ -12,6 +12,8 @@ import '../../domain/models/tool_item.dart';
 import '../../domain/models/home_tools.dart';
 import '../../../documents/presentation/pages/documents_page.dart';
 import '../../../settings/presentation/pages/settings_page.dart';
+import '../../../../core/services/ad_service.dart';
+import '../../../../core/widgets/banner_ad_widget.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -167,6 +169,7 @@ class _HomePageState extends State<HomePage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Merged PDF saved! Check Documents tab.')));
           setState(() => _isLoading = false);
+          AdService.instance.showInterstitialAd();
         }
       } catch (e) {
         if (mounted) {
@@ -435,6 +438,7 @@ class _HomePageState extends State<HomePage> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Compressed PDF saved! Check Documents tab.')));
           setState(() => _isLoading = false);
+          AdService.instance.showInterstitialAd();
         }
       } catch (e) {
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error compressing: $e')));
@@ -578,7 +582,7 @@ class _HomePageState extends State<HomePage> {
             separatorBuilder: (context, index) => const Divider(height: 1),
             itemBuilder: (context, index) {
               final tool = filteredTools[index];
-              return ListTile(
+              final tile = ListTile(
                 onTap: () => _handleToolAction(tool.title),
                 leading: Container(
                   padding: const EdgeInsets.all(10),
@@ -608,6 +612,20 @@ class _HomePageState extends State<HomePage> {
                 trailing: const Icon(Icons.chevron_right, color: Colors.grey),
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               );
+
+              if ((index + 1) % 5 == 0) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    tile,
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: BannerAdWidget(),
+                    ),
+                  ],
+                );
+              }
+              return tile;
             },
           ),
         ),

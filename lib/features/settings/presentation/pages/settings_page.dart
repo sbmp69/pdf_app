@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:local_auth/local_auth.dart';
+import '../../../../core/widgets/banner_ad_widget.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -80,8 +81,8 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _launchEmail() async {
     final Uri emailLaunchUri = Uri(
       scheme: 'mailto',
-      path: 'support@scanpro.com',
-      query: 'subject=ScanPro App Support Request',
+      path: 'hi@conneural.ai',
+      query: 'subject=PDF Master App Support Request',
     );
     if (!await launchUrl(emailLaunchUri)) {
       if (mounted) {
@@ -91,7 +92,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _launchStore() async {
-    final Uri url = Uri.parse('https://play.google.com/store/apps/details?id=com.scanpro.app');
+    final Uri url = Uri.parse('https://play.google.com/store/apps/details?id=com.sbmp69.pdfmaster');
     if (!await launchUrl(url, mode: LaunchMode.externalApplication)) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Could not open app store')));
@@ -138,6 +139,10 @@ class _SettingsPageState extends State<SettingsPage> {
               onChanged: _toggleAppLock,
             ),
           ]),
+          const Padding(
+            padding: EdgeInsets.only(top: 16),
+            child: BannerAdWidget(),
+          ),
           const SizedBox(height: 24),
           _buildSectionHeader('SCANNER'),
           _buildCard([
@@ -171,6 +176,10 @@ class _SettingsPageState extends State<SettingsPage> {
               onChanged: _toggleAutoSave,
             ),
           ]),
+          const Padding(
+            padding: EdgeInsets.only(top: 16),
+            child: BannerAdWidget(),
+          ),
           const SizedBox(height: 24),
           _buildSectionHeader('ABOUT & SUPPORT'),
           _buildCard([
@@ -178,7 +187,7 @@ class _SettingsPageState extends State<SettingsPage> {
               icon: Icons.mail_outline,
               iconColor: Colors.redAccent,
               title: 'Contact Support',
-              subtitle: 'support@scanpro.com',
+              subtitle: 'hi@conneural.ai',
               trailing: const Icon(Icons.chevron_right),
               onTap: _launchEmail,
             ),
@@ -196,9 +205,13 @@ class _SettingsPageState extends State<SettingsPage> {
               icon: Icons.info_outline,
               iconColor: Colors.grey,
               title: 'Version',
-              trailing: const Text('1.0.0', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+              trailing: const Text('1.0.2+3', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
             ),
           ]),
+          const Padding(
+            padding: EdgeInsets.only(top: 16),
+            child: BannerAdWidget(),
+          ),
           const SizedBox(height: 40),
         ],
       ),

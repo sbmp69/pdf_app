@@ -6,6 +6,8 @@ import 'core/theme/app_theme.dart';
 import 'core/routing/app_router.dart';
 import 'core/database/database_helper.dart';
 import 'core/widgets/app_lock_screen.dart';
+import 'core/widgets/banner_ad_widget.dart';
+import 'core/services/ad_service.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -13,6 +15,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
   await DatabaseHelper.instance.database;
+  await AdService.instance.initialize();
   runApp(const ProviderScope(child: ScanProApp()));
 }
 
@@ -69,7 +72,20 @@ class _ScanProAppState extends State<ScanProApp> with WidgetsBindingObserver {
       routerConfig: AppRouter.router,
       debugShowCheckedModeBanner: false,
       builder: (context, child) {
-        return AppLockScreen(child: child!);
+        return AppLockScreen(
+          child: Column(
+            children: [
+              Expanded(child: child!),
+              const Material(
+                color: Colors.transparent,
+                child: SafeArea(
+                  top: false,
+                  child: BannerAdWidget(),
+                ),
+              ),
+            ],
+          ),
+        );
       },
     );
   }
