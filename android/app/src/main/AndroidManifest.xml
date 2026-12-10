@@ -54,10 +54,9 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-        <!-- TODO: Replace with your real AdMob App ID before publishing -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-8386051374466236~1979960648" />
             
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"

@@ -16,20 +16,22 @@ class AdService {
   // Minimum time between interstitial ads (2 minutes)
   static const Duration _interstitialCooldown = Duration(minutes: 2);
 
-  /// TODO: Replace test IDs with your real AdMob Ad Unit IDs before publishing.
+  static const bool _useTestAds =
+      kDebugMode || bool.fromEnvironment('USE_TEST_ADS', defaultValue: false);
+
   static String get bannerAdUnitId {
-    if (kDebugMode) {
+    if (_useTestAds) {
       return Platform.isAndroid
           ? 'ca-app-pub-3940256099942544/6300978111'
           : 'ca-app-pub-3940256099942544/2934735716';
     }
     return Platform.isAndroid
-        ? 'ca-app-pub-3940256099942544/6300978111'
+        ? 'ca-app-pub-8386051374466236/2761404327'
         : 'ca-app-pub-3940256099942544/2934735716';
   }
 
   static String get interstitialAdUnitId {
-    if (kDebugMode) {
+    if (_useTestAds) {
       return Platform.isAndroid
           ? 'ca-app-pub-3940256099942544/1033173712'
           : 'ca-app-pub-3940256099942544/4411468910';
