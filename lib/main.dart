@@ -8,6 +8,7 @@ import 'core/database/database_helper.dart';
 import 'core/widgets/app_lock_screen.dart';
 import 'core/widgets/banner_ad_widget.dart';
 import 'core/services/ad_service.dart';
+import 'core/services/purchase_service.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 
@@ -15,6 +16,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await dotenv.load(fileName: ".env");
   await DatabaseHelper.instance.database;
+  await PurchaseService.instance.initialize();
   await AdService.instance.initialize();
   runApp(const ProviderScope(child: ScanProApp()));
 }
@@ -46,6 +48,7 @@ class _ScanProAppState extends State<ScanProApp> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _getSharedData();
+      AdService.instance.showInterstitialAd();
     }
   }
 

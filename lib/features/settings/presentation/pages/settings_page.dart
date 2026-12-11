@@ -3,6 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:local_auth/local_auth.dart';
 import '../../../../core/widgets/banner_ad_widget.dart';
+import '../../../../core/services/purchase_service.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -239,11 +240,7 @@ class _SettingsPageState extends State<SettingsPage> {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
-          onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('In-app purchases are coming in v2.0!')),
-            );
-          },
+          onTap: _showProSheet,
           child: Padding(
             padding: const EdgeInsets.all(20.0),
             child: Row(
@@ -365,6 +362,79 @@ class _SettingsPageState extends State<SettingsPage> {
         value: value,
         onChanged: onChanged,
         activeColor: iconColor,
+      ),
+    );
+  }
+
+  void _showProSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(24),
+        child: ValueListenableBuilder<bool>(
+          valueListenable: PurchaseService.instance.isProNotifier,
+          builder: (context, isPro, _) {
+            if (isPro) {
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.verified, color: Colors.green, size: 48),
+                  const SizedBox(height: 12),
+                  const Text('PDF Master Pro is Active', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 8),
+                  const Text('You have an ad-free experience and 50 AI chats/day.'),
+                  const SizedBox(height: 20),
+                  ElevatedButton(onPressed: () => Navigator.pop(context), child: const Text('Done')),
+                ],
+              );
+            }
+            return ValueListenableBuilder(
+              valueListenable: PurchaseService.instance.productsNotifier,
+              builder: (context, products, _) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text('Upgrade to PDF Master Pro', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 12),
+                    const ListTile(dense: true, leading: Icon(Icons.block, color: Colors.green), title: Text('100% Ad-Free Experience')),
+                    const ListTile(dense: true, leading: Icon(Icons.chat_bubble_outline, color: Colors.blue), title: Text('50 AI PDF Chats per Day (vs 5 free)')),
+                    const SizedBox(height: 12),
+                    if (products.isEmpty)
+                      const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Text('Subscription plans will appear once configured in Google Play Console.', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),
+                      )
+                    else
+                      ...products.map((product) => Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: ElevatedButton(
+                          onPressed: () async {
+                            await PurchaseService.instance.buyProduct(product);
+                            if (context.mounted) Navigator.pop(context);
+                          },
+                          child: Text('${product.title} — ${product.price}'),
+                        ),
+                      )),
+                    TextButton(
+                      onPressed: () async {
+                        await PurchaseService.instance.restorePurchases();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Restoring purchases...')));
+                        }
+                      },
+                      child: const Text('Restore Purchases'),
+                    ),
+                  ],
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

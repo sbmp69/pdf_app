@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'purchase_service.dart';
 
 class AdService {
   AdService._();
@@ -43,14 +44,14 @@ class AdService {
 
   Future<void> initialize() async {
     await MobileAds.instance.initialize();
-    loadInterstitialAd();
+    loadInterstitialAd(showOnLoad: true);
     _interstitialTimer?.cancel();
     _interstitialTimer = Timer.periodic(_interstitialCooldown, (_) {
       showInterstitialAd();
     });
   }
 
-  void loadInterstitialAd() {
+  void loadInterstitialAd({bool showOnLoad = false}) {
     if (_isInterstitialLoading || _interstitialAd != null) return;
     _isInterstitialLoading = true;
 
@@ -61,6 +62,9 @@ class AdService {
         onAdLoaded: (ad) {
           _interstitialAd = ad;
           _isInterstitialLoading = false;
+          if (showOnLoad) {
+            showInterstitialAd();
+          }
         },
         onAdFailedToLoad: (error) {
           debugPrint('InterstitialAd failed to load: $error');
@@ -71,8 +75,13 @@ class AdService {
     );
   }
 
-  /// Shows an interstitial ad if one is loaded and cooldown has passed.
+  /// Shows an interstitial ad if one is loaded, user is not Pro, and cooldown has passed.
   void showInterstitialAd({VoidCallback? onAdDismissed}) {
+    if (PurchaseService.instance.isPro) {
+      onAdDismissed?.call();
+      return;
+    }
+
     if (_lastInterstitialShown != null &&
         DateTime.now().difference(_lastInterstitialShown!) < _interstitialCooldown) {
       onAdDismissed?.call();

@@ -5,6 +5,7 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/utils/pdf_generator.dart';
 import '../../../../core/utils/ocr_scanner.dart';
+import '../../../../core/utils/document_filter.dart';
 import 'package:flutter/services.dart';
 
 class ScannerPage extends StatefulWidget {
@@ -15,7 +16,9 @@ class ScannerPage extends StatefulWidget {
 }
 
 class _ScannerPageState extends State<ScannerPage> {
+  List<String> _originalPictures = [];
   List<String> _pictures = [];
+  DocumentFilterType _selectedFilter = DocumentFilterType.magicColor;
   bool _isScanning = false;
   final ImagePicker _picker = ImagePicker();
 
@@ -94,16 +97,32 @@ class _ScannerPageState extends State<ScannerPage> {
       }
 
       if (!mounted) return;
-      setState(() {
-        _pictures.addAll(croppedPaths);
-        _isScanning = false;
-      });
+      _originalPictures.addAll(croppedPaths);
+      await _applySelectedFilter();
     } catch (e) {
       if (!mounted) return;
       setState(() => _isScanning = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Failed to get or crop pictures: $e')),
       );
+    }
+  }
+
+  Future<void> _applySelectedFilter() async {
+    setState(() => _isScanning = true);
+    try {
+      final List<String> updated = [];
+      for (final path in _originalPictures) {
+        updated.add(await DocumentFilter.applyFilter(path, _selectedFilter));
+      }
+      if (!mounted) return;
+      setState(() {
+        _pictures = updated;
+        _isScanning = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isScanning = false);
     }
   }
 
@@ -130,33 +149,65 @@ class _ScannerPageState extends State<ScannerPage> {
           ? const Center(child: CircularProgressIndicator())
           : _pictures.isEmpty
               ? const Center(child: Text('No documents scanned'))
-              : ListView.builder(
-                  itemCount: _pictures.length,
-                  itemBuilder: (context, index) {
-                    return Card(
-                      margin: const EdgeInsets.all(8),
-                      child: Stack(
-                        alignment: Alignment.topRight,
-                        children: [
-                          Image.file(File(_pictures[index])),
-                          Padding(
-                            padding: const EdgeInsets.all(8.0),
-                            child: CircleAvatar(
-                              backgroundColor: Colors.black54,
-                              child: IconButton(
-                                icon: const Icon(Icons.delete, color: Colors.white),
-                                onPressed: () {
-                                  setState(() {
-                                    _pictures.removeAt(index);
-                                  });
+              : Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                      child: SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: DocumentFilterType.values.map((filter) {
+                            final isSelected = _selectedFilter == filter;
+                            return Padding(
+                              padding: const EdgeInsets.only(right: 8),
+                              child: ChoiceChip(
+                                label: Text(filter.label),
+                                selected: isSelected,
+                                onSelected: (selected) {
+                                  if (selected && _selectedFilter != filter) {
+                                    setState(() => _selectedFilter = filter);
+                                    _applySelectedFilter();
+                                  }
                                 },
                               ),
-                            ),
-                          ),
-                        ],
+                            );
+                          }).toList(),
+                        ),
                       ),
-                    );
-                  },
+                    ),
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: _pictures.length,
+                        itemBuilder: (context, index) {
+                          return Card(
+                            margin: const EdgeInsets.all(8),
+                            child: Stack(
+                              alignment: Alignment.topRight,
+                              children: [
+                                Image.file(File(_pictures[index])),
+                                Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: CircleAvatar(
+                                    backgroundColor: Colors.black54,
+                                    child: IconButton(
+                                      icon: const Icon(Icons.delete, color: Colors.white),
+                                      onPressed: () {
+                                        setState(() {
+                                          _originalPictures.removeAt(index);
+                                          _pictures.removeAt(index);
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
       floatingActionButton: Column(
         mainAxisAlignment: MainAxisAlignment.end,

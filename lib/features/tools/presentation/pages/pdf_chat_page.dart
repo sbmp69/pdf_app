@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import '../../../../core/services/purchase_service.dart';
 
 class PdfChatPage extends StatefulWidget {
   final String pdfPath;
@@ -85,12 +86,17 @@ class _PdfChatPageState extends State<PdfChatPage> {
         await prefs.setInt('pdf_chat_daily_count', 0);
       }
       
-      if (chatCount >= 10) {
+      final isPro = PurchaseService.instance.isPro;
+      final dailyLimit = isPro ? 50 : 5;
+
+      if (chatCount >= dailyLimit) {
         setState(() {
           _messages.add({'role': 'user', 'text': text});
           _messages.add({
             'role': 'ai', 
-            'text': 'You have reached the free tier limit of 10 questions per day. Please upgrade to Pro for unlimited access or try again tomorrow.'
+            'text': isPro
+                ? 'You have reached your Pro daily limit of 50 questions per day. Please try again tomorrow.'
+                : 'You have reached the free tier limit of 5 questions per day. Upgrade to Pro for 50 questions/day and an ad-free experience!'
           });
         });
         _messageController.clear();
